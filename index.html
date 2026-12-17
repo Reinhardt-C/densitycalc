@@ -9,6 +9,7 @@
                 width: 2.5em;
                 height: 2.5em;
                 text-align: center;
+                padding: 0.2em;
             }
 
             .bpm, .ar {
@@ -43,6 +44,7 @@
                     <td> <input type="radio" name="ezhr" id="ez" /> EZ </td>
                     <td> <input type="radio" name="ezhr" id="hr" /> HR </td>
                     <td> <input type="radio" name="ezhr" id="no" checked /> Neither </td>
+                    <td> Precision: <input type="range" min="0" max="5" id="precision" value="1"></input> </td>
                 </tr>
             </table>
             <button id="submit">Submit</button>
@@ -69,6 +71,7 @@
                 const minBPM = parseFloat(document.getElementById("minbpm").value);
                 const maxBPM = parseFloat(document.getElementById("maxbpm").value);
                 const stepBPM = parseFloat(document.getElementById("stepbpm").value);
+                const dp = parseFloat(document.getElementById("precision").value);
                 let stats = 0;
                 if (document.getElementById("ez").checked) stats = 1;
                 else if (document.getElementById("hr").checked) stats = 2;
@@ -76,13 +79,13 @@
                 let t = "<table id='outtable' cellspacing='0'>";
                 t += `<tr><td class="ar bpm">:)</td>`;
                 for (let bpm = minBPM; bpm <= maxBPM; bpm += stepBPM) 
-                    t += `<td class="bpm">${bpm}</td>`;
+                    t += `<td class="bpm">${bpm.toFixed(1)}</td>`;
                 t += "</tr>";
                 for (let ar = minAR; ar <= maxAR; ar += stepAR) {
-                    t += `<tr><td class="ar">${ar}</td>`;
+                    t += `<tr><td class="ar">${ar.toFixed(1)}</td>`;
                     for (let bpm = minBPM; bpm <= maxBPM; bpm += stepBPM) {
                         const d = calculateDensity(ar, bpm, stats);
-                        t += `<td style="background-color:hsl(${100-d*10},100%,50%)">${d.toFixed(1)}</td>`;
+                        t += `<td style="background-color:hsl(${100-d*10},100%,50%)">${d.toFixed(dp)}</td>`;
                     }
                     t += "</tr>";
                 }
