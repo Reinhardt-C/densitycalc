@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>osu! Density Calculator</title>
+        
+        <style>
+            #outtable td {
+                border: 1px black solid;
+                width: 2.5em;
+                height: 2.5em;
+                text-align: center;
+            }
+
+            .bpm, .ar {
+                background-color: #dddddd !important; 
+            }
+
+            .bpm {
+                border-bottom: 2px black solid !important;
+            }
+
+            .ar {
+                border-right: 2px black solid !important;
+            }
+        </style>
+    </head>
+    <body>
+        <div id="form">
+            <table>
+                <tr>
+                    <td> Min AR: </td> <td> <input id="minar" value="5"></input> </td>
+                    <td> Max AR: </td> <td> <input id="maxar" value="10"></input> </td>
+                    <td> Step: </td> <td> <input id="stepar" value="0.5"></input> </td>
+                </tr>
+                <tr>
+                    <td> Min BPM: </td> <td> <input id="minbpm" value="100"></input> </td>
+                    <td> Max BPM: </td> <td> <input id="maxbpm" value="250"></input> </td>
+                    <td> Step: </td> <td> <input id="stepbpm" value="15"></input> </td>
+                </tr>
+            </table>
+            <table>
+                <tr>
+                    <td> <input type="radio" name="ezhr" id="ez" /> EZ </td>
+                    <td> <input type="radio" name="ezhr" id="hr" /> HR </td>
+                    <td> <input type="radio" name="ezhr" id="no" checked /> Neither </td>
+                </tr>
+            </table>
+            <button id="submit">Submit</button>
+        </div>
+        <hr>
+        <div id="output">
+        </div>
+        <script>
+            const preempt = ar => 1200+(ar<5?120:150)*(5-ar);
+            const hr = ar => Math.min(10,ar*1.4);
+            const ez = ar => ar/2;
+
+            function calculateDensity(ar, bpm, stats) {
+                const a = stats==0?ar:stats==1?ez(ar):hr(ar);
+                const p = preempt(a)/1000;
+                const n = 30/bpm;
+                return p/n;
+            }
+
+            document.getElementById("submit").addEventListener("click", _ => {
+                const minAR = parseFloat(document.getElementById("minar").value);
+                const maxAR = parseFloat(document.getElementById("maxar").value);
+                const stepAR = parseFloat(document.getElementById("stepar").value);
+                const minBPM = parseFloat(document.getElementById("minbpm").value);
+                const maxBPM = parseFloat(document.getElementById("maxbpm").value);
+                const stepBPM = parseFloat(document.getElementById("stepbpm").value);
+                let stats = 0;
+                if (document.getElementById("ez").checked) stats = 1;
+                else if (document.getElementById("hr").checked) stats = 2;
+
+                let t = "<table id='outtable' cellspacing='0'>";
+                t += `<tr><td class="ar bpm">:)</td>`;
+                for (let bpm = minBPM; bpm <= maxBPM; bpm += stepBPM) 
+                    t += `<td class="bpm">${bpm}</td>`;
+                t += "</tr>";
+                for (let ar = minAR; ar <= maxAR; ar += stepAR) {
+                    t += `<tr><td class="ar">${ar}</td>`;
+                    for (let bpm = minBPM; bpm <= maxBPM; bpm += stepBPM) {
+                        const d = calculateDensity(ar, bpm, stats);
+                        t += `<td style="background-color:hsl(${100-d*10},100%,50%)">${d.toFixed(1)}</td>`;
+                    }
+                    t += "</tr>";
+                }
+                t += "</table>";
+                document.getElementById("output").innerHTML = t;
+            });
+        </script>
+    </body>
+</html>
